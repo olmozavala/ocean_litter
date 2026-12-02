@@ -1,0 +1,182 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* Theme: Pulse Light */
+.theme-pulse-light {
+    --bg-color: #F4F6F9;
+    --bg-secondary: #EAF6FB;
+    --surface-color: #FFFFFF;
+    --text-primary: #25284B;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --accent: #20588D;
+    --accent-light: #40B1D7;
+    --accent-dark: #153A5D;
+    --border-color: #D6E4F0;
+    --overlay-bg: rgba(32, 88, 141, 0.85);
+    --overlay-text: #FFFFFF;
+    --shadow-color: rgba(37, 40, 75, 0.1);
+    --table-header-bg: #D6E4F0;
+    --table-row-alt: #F4F6F9;
+    --status-success: #10b981;
+    --status-danger: #dc2626;
+}
+
+/* Theme: Pulse Dark (palette and type of https://pulse.sc.fsu.edu) */
+.theme-pulse-dark {
+    color-scheme: dark;
+    --bg-color: #070C17;
+    --bg-secondary: #0B1220;
+    --surface-color: #0F1828;
+    --text-primary: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent: #38BDF8;
+    --accent-light: #7DD3FC;
+    --accent-dark: #0369A1;
+    --border-color: #243044;
+    --overlay-bg: rgba(4, 7, 14, 0.92);
+    --overlay-text: #F1F5F9;
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --table-header-bg: #152036;
+    --table-row-alt: #0B1220;
+    --status-success: #10B981;
+    --status-danger: #EF4444;
+    --font-sans: Inter, "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-sans);
+}
+
+.theme-pulse-dark body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+.theme-pulse-dark code,
+.theme-pulse-dark pre,
+.theme-pulse-dark kbd,
+.theme-pulse-dark samp {
+    font-family: var(--font-mono);
+}
+
+/* Compact tutorial masthead */
+.tutorial-banner {
+    min-height: 5rem;
+    max-height: 7rem;
+    padding: 0.75rem clamp(1rem, 3vw, 2rem);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    overflow: hidden;
+    background: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 1px 3px var(--shadow-color);
+}
+
+.tutorial-banner img {
+    width: auto;
+    height: clamp(2.5rem, 5vw, 4rem);
+    flex: 0 0 auto;
+}
+
+.tutorial-banner h1 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.5vw, 2rem);
+    line-height: 1.1;
+}
+
+.tutorial-banner p {
+    margin: 0.25rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.3;
+}
+
+/* Header controls at the right end of the banner: text size, then theme. */
+.banner-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+/* Text-size buttons (− 100% +). They set the root font size, which every rem
+   follows; the percentage resets to 100% on click. Sizes are in px so the
+   control itself does not grow. */
+.font-ctl {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    user-select: none;
+}
+
+.font-ctl button {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 4px 11px;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.font-ctl > * + * {
+    border-left: 1px solid var(--border-color);
+}
+
+.font-ctl output {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.4em;
+    padding: 0 4px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.font-ctl output:hover,
+.font-ctl button:hover:not(:disabled) {
+    color: var(--accent);
+}
+
+.font-ctl button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+@media (max-width: 640px) {
+    .tutorial-banner {
+        min-height: 4rem;
+        max-height: 5.5rem;
+        padding: 0.5rem 0.75rem;
+        gap: 0.75rem;
+    }
+
+    .tutorial-banner img {
+        height: 2.5rem;
+    }
+
+    .font-ctl output {
+        display: none;
+    }
+
+    /* Phones: the title keeps the first row and the header controls drop below it. */
+    .tutorial-banner:has(.banner-actions) {
+        flex-wrap: wrap;
+        max-height: none;
+        row-gap: 0.5rem;
+    }
+
+    .tutorial-banner:has(.banner-actions) .banner-text {
+        flex: 1 1 calc(100% - 3.5rem);
+        min-width: 0;
+    }
+}

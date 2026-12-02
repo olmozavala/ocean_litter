@@ -1,0 +1,237 @@
+/* PULSE AI project summary: page layout and chart tokens.
+   Colour tokens for text and surfaces come from pulse/style.css
+   (.theme-pulse-light / .theme-pulse-dark on <html>). */
+
+.theme-pulse-light {
+  color-scheme: light;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --div-neg: #1c5cab;
+  --div-mid: #f0efec;
+  --div-pos: #c63d3c;
+  --seq-lo: #cde2fb;
+  --seq-hi: #0d366b;
+  --grid-color: #e3eaf2;
+  --land-color: #e4e2dc;
+}
+.theme-pulse-dark {
+  color-scheme: dark;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --div-neg: #3987e5;
+  --div-mid: #383835;
+  --div-pos: #e66767;
+  --seq-lo: #184f95;
+  --seq-hi: #cde2fb;
+  --grid-color: #1E293B;
+  --land-color: #1A2436;
+}
+
+* { box-sizing: border-box; }
+/* One column: text, cards, tables and charts share this width. */
+html { --page-width: 55rem; }
+body {
+  margin: 0;
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+.tutorial-banner { position: relative; }
+.banner-text { min-width: 0; flex: 1 1 auto; }
+.banner-actions { margin-left: auto; display: flex; gap: .5rem; align-items: center; }
+.btn {
+  white-space: nowrap; font: inherit; font-size: .88rem; padding: .35rem .8rem;
+  border-radius: 999px; border: 1px solid var(--border-color);
+  background: var(--surface-color); color: var(--text-primary); cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.logo-dark { display: none; }
+.theme-pulse-dark .logo-light { display: none; }
+.theme-pulse-dark .logo-dark { display: block; }
+
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface-color);
+  border-bottom: 1px solid var(--border-color); box-shadow: 0 1px 3px var(--shadow-color);
+}
+nav.toc > div {
+  /* Wider than the text column so more section tabs fit on one row. */
+  max-width: calc(var(--page-width) + 10rem); margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: .5rem;
+}
+nav.toc .toc-links { flex: 1 1 auto; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+nav.toc a {
+  flex: 0 0 auto; font-size: .92rem; padding: .7rem .65rem; color: var(--text-secondary);
+  text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap;
+}
+nav.toc a:hover, nav.toc a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+
+main { max-width: var(--page-width); margin: 0 auto; padding: 18px 16px 48px; }
+
+/* Section tabs: summary.js shows one <section> at a time and the TOC links are the tabs.
+   Until the script has run, only the first section is shown, so the long page does not flash. */
+.js main:not(.tabbed):not(.scroll-layout):not([data-layout="scroll"]) > section[id] ~ section[id] { display: none; }
+main.tabbed > section[role="tabpanel"] { display: none; }
+main.tabbed > section[role="tabpanel"].active { display: block; }
+main.tabbed > section[role="tabpanel"] > h2:first-child { margin-top: .5rem; }
+.tab-pager {
+  display: flex; justify-content: space-between; gap: 12px; margin-top: 2.2rem; padding-top: .9rem;
+  border-top: 1px solid var(--border-color); font-size: .92rem;
+}
+.tab-pager a { color: var(--accent); text-decoration: none; padding: .35rem .1rem; }
+.tab-pager a:hover { text-decoration: underline; }
+.tab-pager .next { margin-left: auto; text-align: right; }
+@media print {
+  nav.toc, .tab-pager, .banner-actions { display: none !important; }
+  main.tabbed > section[role="tabpanel"] { display: block !important; }
+}
+section { scroll-margin-top: 4.5rem; }
+/* A link to a figure or subsection inside a tab lands below the sticky tab bar. */
+main [id] { scroll-margin-top: 4.5rem; }
+h2 { font-size: 1.45rem; margin: 1.8rem 0 .6rem; }
+h3 { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
+.lead { color: var(--text-primary); font-size: 1.05rem; }
+.muted { color: var(--text-muted); font-size: .88rem; }
+/* Long paths in running text break rather than widen the page on phones; break-word
+   leaves table columns at their natural width (tables scroll in .table-wrap). */
+code { font-size: .92em; background: var(--bg-secondary); padding: 1px 5px; border-radius: 4px; overflow-wrap: break-word; }
+pre {
+  background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px;
+  padding: 10px 14px; overflow-x: auto; font-size: .88rem;
+}
+pre code { background: none; padding: 0; }
+
+.card {
+  background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px;
+  padding: 14px 18px; margin: 12px 0;
+}
+.callout {
+  background: var(--bg-secondary); border-left: 4px solid var(--accent-light);
+  border-radius: 8px; padding: 10px 16px; margin: 12px 0;
+}
+.callout.warn { border-left-color: #d97706; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.grid .card { margin: 0; }
+
+table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: 10px 0; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--border-color); }
+th { background: var(--table-header-bg); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+
+/* Pipeline diagram: numbered cards, three per row on wide screens.
+   Markup: <div class="step"><b>Title</b><span>Description</span><code class="where">file.py</code></div>
+   Only direct children are styled, so KaTeX's inner spans keep their layout. */
+.pipeline {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  margin: 14px 0; counter-reset: step;
+}
+.pipeline > .step {
+  counter-increment: step; display: flex; flex-direction: column; gap: 6px;
+  background: var(--surface-color); border: 1px solid var(--border-color);
+  border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px var(--shadow-color);
+}
+.pipeline > .step > b {
+  display: flex; align-items: center; gap: 10px; font-size: 1rem; color: var(--text-primary);
+}
+.pipeline > .step > b::before {
+  content: counter(step); flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: var(--surface-color); font-size: .85rem; font-weight: 700;
+}
+.pipeline > .step > span {
+  display: block; color: var(--text-secondary); font-size: .9rem; line-height: 1.5;
+}
+.pipeline > .step > .where {
+  margin-top: auto; align-self: flex-start; font-size: .78rem; padding: 2px 8px;
+  border-radius: 999px; color: var(--accent); background: var(--bg-secondary);
+}
+.pipeline .katex { font-size: 1em; }
+@media (max-width: 900px) { .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pipeline { grid-template-columns: 1fr; } }
+
+/* Stat tiles. */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+.stat {
+  background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px;
+  padding: 10px 14px;
+}
+.stat .label { color: var(--text-secondary); font-size: .82rem; }
+.stat .value { font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.stat .note { color: var(--text-muted); font-size: .78rem; }
+
+/* Charts. */
+.viz {
+  background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px;
+  padding: 10px 12px; margin: 12px 0; overflow: hidden;
+}
+.viz-title { font-weight: 600; font-size: .98rem; margin: 2px 4px 0; }
+.viz-caption { color: var(--text-secondary); font-size: .86rem; margin: 4px 4px 2px; max-width: none; }
+.viz-multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 6px 14px; }
+.viz-panel { min-height: 260px; min-width: 0; }
+.viz-panel.tall { min-height: 420px; }
+.viz-panel.short { min-height: 220px; }
+/* Scatter with a 1:1 line: equal axis scales need a square panel. */
+.viz-panel.square { min-height: 0; aspect-ratio: 1 / 1; width: 100%; max-width: 620px; margin: 0 auto; }
+/* Trajectory viewer: controls, map, then the selected path's series and a table. */
+.traj-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .5rem; }
+.traj-ctl input[type="range"] { flex: 1 1 220px; accent-color: var(--accent); }
+.traj-day { font-variant-numeric: tabular-nums; min-width: 11em; color: var(--text-secondary); font-size: .9rem; }
+.traj-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+.traj-detail .viz-panel { min-height: 380px; } /* room for the legend above the series */
+.traj-info { font-size: .9rem; }
+.traj-title { font-weight: 600; margin: .4rem 0; }
+.traj-nav { display: flex; gap: .5rem; margin-bottom: .6rem; }
+.traj-table { border-collapse: collapse; width: 100%; }
+.traj-table th, .traj-table td { background: none; border: 0; border-bottom: 1px solid var(--border-color); }
+.traj-table th { text-align: left; font-weight: 500; color: var(--text-secondary); padding: .25rem .6rem .25rem 0; white-space: pre; vertical-align: top; }
+.traj-table td { padding: .25rem 0; font-variant-numeric: tabular-nums; }
+.viz details { margin: 4px 4px 2px; font-size: .88rem; }
+.viz details summary { cursor: pointer; color: var(--accent); }
+.viz details .table-wrap { max-height: 320px; overflow: auto; }
+.viz-error { color: var(--status-danger); font-size: .9rem; }
+.viz-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 4px 0; font-size: .85rem; color: var(--text-secondary); }
+.viz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.viz-legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid; }
+.viz-legend i.dot { border-top-style: dotted; border-top-width: 3px; }
+
+/* A full-width figure (e.g. a generated pipeline illustration) with a caption. */
+figure.wide { margin: 14px 0; }
+figure.wide img {
+  display: block; width: 100%; height: auto; border-radius: 12px;
+  border: 1px solid var(--border-color); background: var(--surface-color);
+}
+figure.wide figcaption { color: var(--text-secondary); font-size: .86rem; margin-top: 6px; }
+.figure-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+/* Figure images open in a full-window viewer (summary.js); click the enlarged image for full resolution. */
+main figure img { cursor: zoom-in; }
+body.lb-open { overflow: hidden; }
+.lightbox {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; padding: 14px;
+  background: rgba(10, 14, 30, .92);
+}
+.lightbox-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.lightbox-stage img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 6px; cursor: zoom-in; }
+.lightbox.zoomed .lightbox-stage { display: block; }
+.lightbox.zoomed .lightbox-stage img { max-width: none; max-height: none; cursor: zoom-out; }
+.lightbox-caption { flex: 0 0 auto; color: #e2e8f0; font-size: .9rem; text-align: center; padding: 8px 48px 0; }
+.lightbox-close {
+  position: absolute; top: 8px; right: 14px; z-index: 1; font-size: 32px; line-height: 1;
+  color: #fff; background: none; border: 0; cursor: pointer;
+}
+.figure-grid figure { margin: 0; }
+.figure-grid img { width: 100%; border-radius: 8px; border: 1px solid var(--border-color); background: #fff; }
+.figure-grid figcaption { font-size: .84rem; color: var(--text-secondary); }
+
+/* position: relative keeps KaTeX's hidden MathML inside the scroll box on phones. */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; position: relative; }
+footer { max-width: var(--page-width); margin: 0 auto; padding: 0 16px 32px; color: var(--text-muted); font-size: .85rem; }
+
+@media (max-width: 640px) {
+  .tutorial-banner h1 { font-size: 1.15rem; }
+  .banner-text p { display: none; }
+  .viz-multiples { grid-template-columns: 1fr; }
+}

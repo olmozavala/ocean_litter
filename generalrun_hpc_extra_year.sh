@@ -7,7 +7,7 @@
 #SBATCH -n 32
 #SBATCH -N 1
 #SBATCH --mem=64G
-#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-type=NONE
 ##SBATCH --mail-type=ALL
 
 ## Use --mem=128G when making the merges

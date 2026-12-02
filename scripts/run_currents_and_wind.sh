@@ -5,7 +5,7 @@
 #SBATCH -p coaps_q
 #SBATCH -n 32
 #SBATCH --mem=64G
-#SBATCH --mail-type=FAIL
+#SBATCH --mail-type=NONE
 
 module load intel-openmpi
 module load anaconda3.7.3

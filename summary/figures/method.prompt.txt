@@ -1,0 +1,8 @@
+Clean technical method diagram, white background, flat vector style, sans-serif labels, generous margins. Palette: navy #1e3a5f for boxes and text, sky blue #38bdf8 and orange #f59e0b as accents.
+A horizontal loop of four rounded boxes describing one model time step for a floating particle on the ocean surface, connected left to right by arrows, with a long return arrow from the last box back to the first labelled "next hour":
+1. "Sample velocity" with second line "currents plus 1% wind" (icon: grid of small arrows with one dot)
+2. "RK4 advection" with second line "four velocity samples" (icon: a dot with four small arrows along a curved path)
+3. "Random step" with second line "Kh = 1 m²/s" (icon: a dot with a jagged random path)
+4. "Wrap longitude" with second line "periodic east–west" (icon: a globe with an arrow going around it)
+Below the loop, a separate small box on the right labelled "Save position" with second line "once per day", connected from the loop by a thin dashed arrow.
+Label text exactly as given, spelled exactly. No other text, no invented numbers, no title, no watermark.

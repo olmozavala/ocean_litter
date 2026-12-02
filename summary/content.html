@@ -1,0 +1,228 @@
+<section id="overview" data-toc="Overview">
+<h2>Overview</h2>
+<p class="lead">WorldLitter simulates where floating plastic waste goes after it enters the ocean. Particles are released every month from 32,300 coastal and river locations around the world and carried by surface currents and wind for up to sixteen years.</p>
+<figure class="wide" id="fig-concept">
+  <img src="figures/concept.jpg" alt="Three stages from left to right: land-based sources on coasts and rivers; particle tracking with OceanParcels on HYCOM surface currents plus 1 percent wind; outputs, namely trajectories and accumulation maps, with country tables drawn separately as a product of imported statistics. A lower band shows related applications: a global web viewer, Caribbean hotspots, and Gulf source backtracking.">
+  <figcaption>What the project covers. Country tables are drawn apart because they are built from statistics computed outside this repository. Generated schematic, reused from the earlier page in <code>Docs/Summary/</code>; maps and paths are illustrative.</figcaption>
+</figure>
+
+<p>The code is a Lagrangian particle model: it follows individual particles instead of solving for a concentration on a grid. It is built on OceanParcels, a Python library that moves particles through gridded velocity fields. The velocities come from the HYCOM GLBv0.08 global ocean analysis. Each particle position \(\mathbf{X}\) changes according to</p>
+\[ \frac{d\mathbf{X}}{dt} = \mathbf{u}_{\text{current}}(\mathbf{X},t) + 0.01\,\mathbf{u}_{\text{wind}}(\mathbf{X},t) + \text{random walk with } K_h = 1\ \text{m}^2/\text{s}, \]
+<p>where the second term is a wind drift of 1% of the wind speed and the random walk represents mixing by motions smaller than the grid. The current and wind terms are combined in the forcing files before the model reads them, so the code itself advects with a single velocity field.</p>
+
+<p>The repository also contains the scripts that run the model in 30-day segments on the FSU Research Computing Center (RCC) cluster, merge the segments, and export trajectories for a web viewer and for gridded histograms. A separate set of scripts formats country-level statistics that are computed outside this repository; this page does not evaluate them.</p>
+
+<div class="callout"><b>Status, 24 November 2026.</b> The production collection is complete on RCC: 192 monthly releases from January 2010 through December 2025, each with 32,300 particles and daily positions through 1 January 2026. For the January 2010 release, the 2023–2025 extension starts exactly where the 2010–2022 file ends (all 32,300 particles, largest jump 0 km). After 16 years the median particle is 1,333 km from its release point, and about 77% of particles move no faster than the random walk alone, which indicates that most of them have come to rest on land cells of the forcing grid. The movement kernels reproduce analytic answers for uniform advection (within 0.014%) and for diffusion (within 1.3%, the sampling error of the test).</div>
+
+<div class="callout warn"><b>Two cautions.</b> The production runs used the RCC copy of the code with OceanParcels 2.1.4 and 2.1.5, and the core files in this workstation checkout differ from that copy. The workstation checkout cannot start a simulation as it stands, because the modules import a configuration name, <code>WorldLitter</code>, that <code>config/params.py</code> no longer defines. Details are in the <a href="#limitations">Limitations</a> tab. The steps after the simulation (copy to COAPS, joined files, web export, country tables) are not finished; the <a href="#status">Current state</a> tab lists each one.</div>
+</section>
+
+<section id="status" data-toc="Current state">
+<style>#status td code{white-space:normal;overflow-wrap:anywhere}#status td:first-child{min-width:7.5rem}</style>
+<h2>Current state, 24 November 2026</h2>
+<p class="lead">The simulation has been extended to 31 December 2025 and all 192 release files exist on RCC. The steps that follow the simulation, namely copying the files to COAPS, joining them with the 2010–2022 history, exporting them for the web viewer, and updating the country tables, are at different stages.</p>
+
+<p>In November 2026 the model was run for three more years of forcing (folders <code>2023c</code>, <code>2024c</code> and <code>2025c</code>). The 156 releases from January 2010 to December 2022 were continued from their last saved positions, and 36 new releases from January 2023 to December 2025 were started. The 192 monthly Slurm jobs ran on the FSU RCC cluster, in the <code>coaps_q</code> and <code>genacc_q</code> partitions, between 13 and 19 November 2026. Two jobs, for the July 2021 and June 2025 releases, ended with the Slurm state <code>NODE_FAIL</code> and were rerun; the records of both recoveries are in <code>scripts/recovery_2021_07_20261114/</code> and <code>scripts/recovery_2025_06_20261119/</code>.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Component</th><th>State</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Simulation output through 2025</td><td><b>Complete.</b> 192 merged files <code>UpToDec2025_YesWinds_YesDiffusion_NoUnbeaching_YYYY_MM.nc</code>, 162 GB as reported on the cluster (the audit inventory sums to 173 × 10<sup>9</sup> bytes, which is 161 GiB). Each file holds only the daily observations from 1 January 2023 to 1 January 2026: 32,300 trajectories by 1,097 observations for the continued releases, with the variables <code>time</code>, <code>trajectory</code>, <code>lat</code>, <code>lon</code> and <code>z</code>.</td><td>RCC, <code>/gpfs/research/coaps/osz09/output_2025</code></td></tr>
+<tr><td>History 2010–2022</td><td><b>Archived.</b> 156 files <code>UpToDec2022_*</code>, about 4.3 GB each, with 4,752 observations. They contain a repeated date at three yearly seams (1 January of 2020, 2021 and 2022), because <code>7_Merge_Merged_Adding_New_Years.py</code> does not remove the observation shared by the two files it joins.</td><td>COAPS, <code>/Net/work/ozavala/DATA/WorldLitterOutput/2010-2022</code></td></tr>
+<tr><td>Copy of the new files to COAPS</td><td><b>Partial.</b> Only the twelve 2010 releases have been copied. The July 2021 recovery record also reports a copy of that single file on 19 November.</td><td>COAPS, <code>…/WorldLitterOutput/output_2025_from_HPC</code></td></tr>
+<tr><td>Joined files 2010–2025</td><td><b>Not done.</b> The folder <code>2010-2025/</code> named in script 7 has not been produced. The new and old files share 1 January 2023 with identical positions, so one copy of that day has to be dropped when they are joined.</td><td>COAPS, <code>…/WorldLitterOutput/2010-2025</code> (planned)</td></tr>
+<tr><td>Web export</td><td><b>New exporter written and validated</b>, not committed. <code>4b_Export_Web_Binary_Extended.py</code> (24 November 2026) reads a release from its consecutive files, so it does not need the joined files. See the <a href="#results">Results</a> tab.</td><td>Repository root; viewer repository <code>global_marinelitter_pviz</code></td></tr>
+<tr><td>Country tables and PDF reports</td><td><b>Not updated.</b> Tables and PDFs exist for the end years 2017 to 2022 and for the scenarios C, D and I. They are built from per-country text reports produced outside this repository by Xiaobiao Xu, and no reports exist yet for 2023–2025.</td><td><code>data/reached_data_tables/</code>, <code>table_images/</code>; source <code>enterprise:/home/xbxu/hycom/GLBv0.08/nations</code></td></tr>
+<tr><td>Country index for the exporter</td><td><b>Not tracked in Git.</b> <code>Particles_by_Country_small.csv</code> was recovered from an archive at COAPS.</td><td>COAPS, <code>/Net/work/ozavala/DATA/UN_Litter_data.zip</code></td></tr>
+<tr><td>Repository</td><td><b>Uncommitted work.</b> The last commit is <code>0b48715</code> of 16 September 2026. About 57 files are changed or untracked, including the new exporter, the updated Slurm templates (which now use <code>--mail-type=NONE</code>, changed on 13 November 2026), the README, and the recovery records.</td><td><code>github.com/olmozavala/ocean_litter</code></td></tr>
+</tbody></table></div>
+
+<p>Whether the wind product affects particle behaviour is not known. The forcing for 2023–2025 was built with CFSv2 winds, while the earlier years use JRA55, and no comparison across 1 January 2023 has been made.</p>
+</section>
+
+<section id="pipeline" data-toc="Pipeline">
+<h2>Pipeline</h2>
+<figure class="wide" id="fig-pipeline">
+  <img src="figures/pipeline.png" alt="Six stages from left to right. HYCOM forcing with variables surf_u and surf_v, and 32,300 coast and river release points, both feed 1_WorldLitter.py, which runs 30-day segments and restarts from its own output. 2_MergeRuns.py joins the segments into one file per release, giving 192 merged NetCDF trajectory files, which feed the exports: web binary files and histograms.">
+  <figcaption>From forcing and release points to exported products. Each monthly release is one cluster job that loops over 30-day segments, restarting from the previous segment. Generated schematic; box sizes carry no meaning.</figcaption>
+</figure>
+
+<div class="pipeline">
+  <div class="step"><b>Read the forcing</b><span>Lists the NetCDF files in the yearly folders (<code>YEARc</code> holds currents plus 1% wind) between the start and end dates.</span><code class="where">utils/io_hycom.py</code></div>
+  <div class="step"><b>Place the particles</b><span>Reads longitude and latitude of the coastal and river release points, or restores every particle from the previous segment's output.</span><code class="where">models/models.py</code></div>
+  <div class="step"><b>Move the particles</b><span>Advection, optional beaching logic, optional diffusion, and longitude wrapping, applied each hour.</span><code class="where">mykernels/wl_kernels.py</code></div>
+  <div class="step"><b>Run in segments</b><span>Runs 30 days, writes a NetCDF file, and starts the next segment from it until the end date.</span><code class="where">1_WorldLitter.py</code></div>
+  <div class="step"><b>Merge the segments</b><span>Concatenates the segments of one release along time and drops the observation repeated at each boundary.</span><code class="where">2_MergeRuns.py</code></div>
+  <div class="step"><b>Export</b><span>Writes subsampled binary files with text headers for the web viewer, and gridded counts of particle positions.</span><code class="where">4_OceanParcels_to_JSON_and_ZIP_V2.py</code></div>
+</div>
+
+<p>On RCC, <code>HPC_RUN.sh</code> writes one Slurm script per monthly release from a template and submits it. Releases from 2010 to 2022 already had output through 1 January 2023, so <code>generalrun_hpc_extra_year.sh</code> continues them from their last saved positions; releases from 2023 to 2025 start from the release points with <code>generalrun_hpc.sh</code>. Each job requests one node with 32 MPI tasks and 64 GB, calls <code>1_WorldLitter.py</code> once per 30-day segment, and finishes by calling <code>2_MergeRuns.py</code>.</p>
+<p>The 2023–2025 output is therefore a separate file for every older release. <code>7_Merge_Merged_Adding_New_Years.py</code> appends it to the 2010–2022 history at COAPS. That script keeps every observation, so the repeated boundary day has to be handled when the two files are joined; the <a href="#results">Results</a> tab reports the boundary check for one release.</p>
+</section>
+
+<section id="inputs" data-toc="Inputs">
+<h2>Inputs</h2>
+<div class="viz" data-chart="stats" data-source="results" data-key="inputs"></div>
+
+<p><b>Velocity forcing.</b> The model reads the variables <code>surf_u</code> and <code>surf_v</code> (eastward and northward surface velocity, in m/s) with coordinates <code>latitude</code>, <code>longitude</code> and <code>time</code> from HYCOM GLBv0.08 files prepared at COAPS by Xiaobiao Xu. The files are 3-hourly. Three variants exist per year: <code>YEAR</code> holds currents, <code>YEARw</code> holds wind, and <code>YEARc</code> holds currents plus 0.01 times the wind. The production runs use <code>YEARc</code>. The repository README states that the wind in the 2023–2025 files comes from CFSv2, while earlier years use JRA55, so the wind product changes at 1 January 2023. The archive is at <code>/nexsan/people/xbxu/HYCOM/GLBv0.08</code> at COAPS and is copied to RCC scratch for the runs; each forcing year is about 342 GB.</p>
+
+<p><b>Release points.</b> The files in <code>data/release_locations_reduced/</code> give the longitude and latitude, in degrees, of 28,713 coastal points and 3,587 river points. The order of the files fixes the order of the particles: coastal particles come first, river particles after them. Every monthly release starts one particle at each point, so each output file has 32,300 trajectories. The four coordinate files in this checkout are byte-identical to the ones recorded for the RCC production copy. Weight files (<code>*_w.csv</code>) sit beside the coordinates; the simulation does not read them.</p>
+
+<p><b>Country index.</b> The exporters use a table that lists which particles belong to which country (<code>Particles_by_Country_*.csv</code>), built once by <code>0_1_Combine_Locations_with_Countries_and_Oceans.py</code> from the release points and country and ocean shapefiles. It depends on the particle order described above.</p>
+</section>
+
+<section id="method" data-toc="Method">
+<h2>Method</h2>
+<figure class="wide" id="fig-method">
+  <img src="figures/method.png" alt="A loop of four steps for one model hour: sample velocity from currents plus 1% wind, RK4 advection with four velocity samples, a random step with Kh equal to 1 square metre per second, and wrapping the longitude periodically east to west. An arrow returns to the first step for the next hour. A separate box shows that the position is saved once per day.">
+  <figcaption>One model time step as configured for production (wind and diffusion on, unbeaching off). Generated schematic.</figcaption>
+</figure>
+
+<p><b>Advection.</b> Each hour, the particle is moved with the fourth-order Runge–Kutta scheme (RK4), which samples the velocity at the start, twice at the midpoint, and at the end of the step and combines the four samples. OceanParcels interpolates the gridded velocity to the particle position and converts metres to degrees on the sphere.</p>
+
+<p><b>Diffusion.</b> After advection, the kernel <code>BrownianMotion2D</code> adds an independent random displacement in each direction,</p>
+\[ \Delta x = R\,\sqrt{\frac{2\,K_h\,\Delta t}{r}}, \qquad R \sim U(-1,1), \quad r = \tfrac{1}{3}, \]
+<p>where \(r\) is the variance of the uniform random number, so the displacement has variance \(2K_h\Delta t\). With \(K_h = 1\ \text{m}^2/\text{s}\) and \(\Delta t\) of one hour, a typical step is 85 m in each direction. The diffusivity is a constant set in <code>models/models.py</code> and is the same over ocean and land.</p>
+
+<p><b>Longitude wrapping.</b> The grid is periodic east to west. <code>periodicBC</code> moves a particle that leaves one edge to the opposite edge.</p>
+
+<p><b>Beaching.</b> The repository has kernels that detect a particle on a cell with zero velocity and push it back to sea with a precomputed "unbeaching" field. The production runs have this turned off (the run names end in <code>NoUnbeaching</code>). With it off, a particle that reaches a land cell, where the forcing velocity is zero, keeps only the random walk.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Production value</th><th>Where it is set</th></tr></thead>
+<tbody>
+<tr><td>Integration step</td><td>1 hour</td><td><code>dt</code> in <code>config/MainConfigHPC.py</code></td></tr>
+<tr><td>Saved positions</td><td>every 24 hours</td><td><code>output_freq</code> in <code>config/MainConfigHPC.py</code></td></tr>
+<tr><td>Wind drift</td><td>on, 1% of wind, precombined in <code>YEARc</code> files</td><td>third argument of <code>1_WorldLitter.py</code></td></tr>
+<tr><td>Diffusion</td><td>on, \(K_h = 1\ \text{m}^2/\text{s}\)</td><td>fourth argument; <code>kh</code> in <code>models/models.py</code></td></tr>
+<tr><td>Unbeaching</td><td>off</td><td>fifth argument of <code>1_WorldLitter.py</code></td></tr>
+<tr><td>Repeated release</td><td>none; one release per file</td><td><code>repeat_release</code> in the configuration</td></tr>
+<tr><td>Segment length</td><td>30 days</td><td><code>inc_per_run</code> in <code>generalrun_hpc.sh</code></td></tr>
+<tr><td>End of all releases</td><td>1 January 2026</td><td><code>end_date_str</code> in <code>generalrun_hpc.sh</code></td></tr>
+<tr><td>Cluster resources per release</td><td>1 node, 32 MPI tasks, 64 GB</td><td><code>#SBATCH</code> lines in <code>generalrun_hpc.sh</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="tests" data-toc="Tests and validation">
+<h2>Tests and validation</h2>
+<div class="viz" data-chart="stats" data-source="tests" data-key="summary"></div>
+<div class="viz" data-chart="table" data-source="tests" data-key="suites" data-title="Test files" data-caption="Run on 24 November 2026 in the unmarinelitter environment (Python 3.10, OceanParcels 2.2.0). Coverage was not measured; pytest-cov is not installed in that environment."></div>
+
+<p>All 7 tests pass. Four of them check the forcing preview (<code>utils/hycom_preview.py</code>): the relative vorticity of a solid-body rotation on the sphere against its exact value, periodic derivatives across the longitude seam, missing values, and the reading and cropping of a synthetic NetCDF file. The other three check that the pinned environment works: one compiles the repository's kernels, runs a single particle for two minutes on a small synthetic field, writes NetCDF, and restores the particle from that file; one checks Zarr storage and image export; one checks that the local viewer serves its pages.</p>
+<p>The suite does not test whether particles end up in the right place. It does not exercise <code>models/models.py</code>, the segment merger, the exporters, the country tables, or a run under MPI. The two checks that follow were added for this page to cover the numerical core against known answers.</p>
+
+<h3>Advection against an exact displacement</h3>
+<p>In a uniform flow the displacement after a time \(t\) is the speed times \(t\). One particle was advected for 10 days with the production kernels (RK4 and longitude wrapping, one-hour step) at three latitudes.</p>
+<div class="viz" data-chart="table" data-source="results" data-key="checks.advection" data-caption="Simulated and exact displacement after 10 days. The differences are at most 0.014%, the size expected from positions stored in single precision."></div>
+
+<h3>Diffusion against the expected spread</h3>
+<p>With no flow, a cloud of particles should spread so that its standard deviation in each direction grows as \(\sqrt{2K_ht}\), which is 1,315 m after 10 days. The check releases 5,000 particles at each of three latitudes, because the conversion from metres to degrees of longitude depends on latitude.</p>
+<div class="viz" data-chart="series" data-source="results" data-key="checks.diffusion" data-title="Spread of 5,000 particles with no flow" data-caption="East–west standard deviation at the equator and at 60°N (points) against the expected curve (dotted)."></div>
+<div class="viz" data-chart="table" data-source="results" data-key="checks.diffusion_table" data-caption="Standard deviation after 10 days. With 5,000 particles the sampling error of a standard deviation is about 1%, so differences of this size are not significant."></div>
+<p>The largest difference is 1.3%, east–west at the equator. The kernels therefore produce the intended displacement in both directions and at all three latitudes. These checks ran with OceanParcels 2.2.0 and the kernel file of this checkout; production used versions 2.1.4 and 2.1.5 and the RCC copy of the file, so the checks support the algorithm and do not certify the production binaries.</p>
+</section>
+
+<section id="results" data-toc="Results">
+<h2>Results</h2>
+<p>This tab first summarizes two sets of production output, and then describes the web export of the extended releases and the existing country tables. The two sets of production output are: the inventory of all 192 release files on RCC, and the full 16-year record of one release, January 2010, read from the archive at COAPS.</p>
+
+<h3>The collection of 192 releases</h3>
+<div class="viz" data-chart="stats" data-source="results" data-key="collection.stats"></div>
+<div class="viz" data-chart="table" data-source="results" data-key="collection.by_year" data-title="Release files on RCC by release year" data-caption="Releases from 2010 to 2022 hold only the 2023–2025 extension (1,097 daily observations when it starts on 1 January 2023). Releases from 2023 on hold their whole history, so later releases are shorter."></div>
+<p>The inventory was written on 19 November 2026 by a read-only audit job on RCC (Slurm job 13383361). In every one of the 192 files the number of observations equals the number of days between the first and last time stamp, counting both ends, so no file has a missing or repeated day. Twelve older releases depart from the standard 1,097 observations or from midnight time stamps, and all of them are inherited from the 2010–2022 files: five releases from 2010 start one day early, three (2017-05, 2017-12, 2019-10) start one day late, and five (2010-12, 2012-12, 2014-05, 2015-03, 2015-10) carry a three-hour offset and end at 03:00 on 1 January 2026. The audit checked shapes, particle identifiers, and time coverage; it did not check the positions in every file.</p>
+<p>The June 2025 release was rerun on 19 November 2026 after its original job was lost to a node failure. Its eight segments completed and the merged file has 32,300 particles and 215 daily observations. Because the diffusion uses fresh random numbers, that file is statistically equivalent to the lost run, not identical to it.</p>
+
+<h3>January 2010 release: joining the two files</h3>
+<div class="viz" data-chart="table" data-source="results" data-key="release.boundary" data-caption="The 2023–2025 extension was started from the last saved positions of the 2010–2022 file. Every particle has exactly the same position on the shared day, so the two files join without a gap after dropping one of the two copies of that day. The 2010–2022 file also stores three days twice, with identical positions; they are the 1 January boundaries where earlier years were appended."></div>
+<p>The joined record has 5,845 daily observations, from 1 January 2010 through 1 January 2026, with no missing value and a constant one-day spacing once the four repeated days are removed. Anything that reads the 2010–2022 files by observation index instead of by time will be off by up to three days after 2020, because <code>7_Merge_Merged_Adding_New_Years.py</code> keeps the repeated boundary day each time it appends a year.</p>
+
+<h3>January 2010 release: how far particles travel</h3>
+<div class="viz" data-chart="series" data-source="results" data-key="release.spread" data-title="Distance from the release point, 32,300 particles" data-caption="Both axes are logarithmic. The dotted line is the distance that the random walk alone would produce."></div>
+<div class="viz" data-chart="table" data-source="results" data-key="release.table" data-caption="RMS is the root mean square. 'Ratio' divides the simulated RMS distance by the diffusion-only value. 'Slow particles' moved less than 2 km in the preceding day."></div>
+<p>The reference here is deliberately simple: the distance a particle would reach if only the random walk acted, \(\sqrt{4K_ht}\), which is 45 km after 16 years. The simulated root-mean-square distance is 3,976 km, about 88 times larger, so currents and wind determine where particles go and the diffusion term matters only locally. The distribution is strongly skewed. After 16 years the median distance is 1,333 km, one particle in ten is still within 126 km of its release point, and one in ten is more than 7,731 km away. Most of the spreading happens early: the median reaches 483 km in the first year and takes fifteen more years to reach 1,333 km. Coastal and river particles behave alike (final medians of 1,331 km and 1,355 km).</p>
+
+<div class="viz" data-chart="series" data-source="results" data-key="release.retention" data-title="Particles that have nearly stopped" data-options='{"height": "short"}' data-caption="Fraction of particles that moved less than 2 km in the preceding day, and fraction within 100 km of their release point."></div>
+<p>The share of particles that move less than 2 km per day rises from 38% after 30 days to 64% after one year and levels off near 80%; it is 77% at the end. For these particles the median daily displacement is close to 0.6 km, which is what the random walk alone produces in a day. The output has no variable that records beaching, so this is an inference: these particles sit where the forcing velocity is zero, which on this grid means land cells. With unbeaching turned off they are not returned to sea, and the slow drift of the median distance in later years is partly the random walk carrying them across land. Only 7% of particles remain within 100 km of their release point after 16 years, so most stopped particles stopped somewhere other than where they started.</p>
+
+<h3>January 2010 release: where the particles are</h3>
+<div class="viz" data-chart="map" data-source="results" data-key="release.maps" data-title="Positions of 4,000 randomly chosen particles" data-caption="Colour is the distance from each particle's release point, capped at 8,000 km. The same 4,000 particles are shown in every panel."></div>
+<p>On the release day the particles trace the populated coastlines and river mouths. One year later many have left the coast, and by five years particles occupy the interiors of the ocean basins. The final panel is the last saved day, 1 January 2026.</p>
+<h3>Web export of the extended releases</h3>
+<p>The web viewer reads each release as a series of compressed binary files that hold latitude and longitude as 16-bit integers, grouped by country. The original exporter, <code>4_OceanParcels_to_JSON_and_ZIP_V2.py</code>, needs one NetCDF file per release. The new <code>4b_Export_Web_Binary_Extended.py</code> reads the 2010–2022 file and the 2023–2025 file of a release in sequence, drops the dates that appear twice (the day shared by the two files and the three repeated days inside the older file), can keep one observation every few days, and writes a manifest file with the number of files, the number of time steps, the start date and the days per step of every release. The viewer (repository <code>global_marinelitter_pviz</code>) reads those values from <code>src/releases.json</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Export of one release, one particle in four kept</th><th>Period</th><th>Time step</th><th>Time steps</th><th>Files</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td>Files previously on the site (script 4)</td><td>5 years</td><td>1 day</td><td>Unknown</td><td>Unknown</td><td>66 MB</td></tr>
+<tr><td>Extended export (script 4b)</td><td>16 years</td><td>3 days</td><td>1,949</td><td>10</td><td>about 32 MB</td></tr>
+</tbody></table></div>
+<p>The reference for this export is the set of files already served by the site: the number of particles per country written by script 4b matches those files, which confirms that the subsampling rule and the country index are the same. The comparison covers particle counts, not positions. A 16-year release at a three-day step takes about half the space of the earlier five-year daily export. The numbers in this subsection were measured at COAPS during the week of 24 November 2026 and were not recomputed for this page, because no trajectory file is stored on this workstation.</p>
+
+<h3>Country tables: existing products, not updated</h3>
+<p>The country tables report how much mismanaged plastic waste (MPW, labelled MPL in the figures) released by one country ends up on the coast of another. The quantities come from per-country text reports computed outside this repository; <code>Tables_1_Make_Tables_by_Country.py</code> converts them to JSON and CSV, and the <code>Tables_2_*</code> scripts render tables, bar charts and PDF reports. The two figures were produced by those scripts in 2023 and are stored in <code>table_images/</code>. They describe releases through December 2022 and are shown as examples of the product, not as new results.</p>
+<div class="figure-grid">
+<figure id="fig-tables-years">
+  <img src="figures/tables_mexico_years.png" alt="Two grouped bar charts for Mexico with one bar per end year from 2017 to 2022. Left: percentage of waste from Mexico that reaches each of ten destinations, led by Mexico itself at 33 to 38 percent and the United States at 11 to 17 percent. Right: percentage of waste arriving in Mexico by source country, led by Mexico, Venezuela, Haiti, and Trinidad and Tobago.">
+  <figcaption>Destinations of waste from Mexico (left) and sources of waste arriving in Mexico (right), as percentages, for the end years 2017 to 2022. Existing output of <code>Tables_1_Make_BarPlot_by_Country_Multiple_Years.py</code>.</figcaption>
+</figure>
+<figure id="fig-tables-2022">
+  <img src="figures/tables_mexico_2022.png" alt="Table for Mexico for 2010 to 2022. Header: Mexico exports approximately 55,897 tons, of which 20,955 (37.5 percent) end up in the ocean and 34,942 (62.5 percent) on the beach. Left column lists destinations of waste from Mexico, right column lists sources of the 67,600 tons arriving in Mexico.">
+  <figcaption>Table for Mexico with end year 2022, one of 152 country tables for that year. Existing output of <code>Tables_2_MakeTables_PngsForPDF_Plotly.py</code>.</figcaption>
+</figure>
+</div>
+<p>These tables cannot be extended to 2025 from this repository alone, because the per-country reports for 2023–2025 do not exist yet. The main blocks of the Tables scripts also still point to a folder that no longer exists (<code>Dropbox/MyProjects/EOAS/COAPS/UN_Ocean_Litter/WorldLitter/…</code>) and need new paths before they run.</p>
+</section>
+
+<section id="limitations" data-toc="Limitations and next steps">
+<h2>Limitations and next steps</h2>
+<p><b>The checkout on this workstation is not the code that produced the output.</b> The production runs used the copy on RCC, whose file hashes were recorded during the June 2025 recovery (<code>scripts/recovery_2025_06_20261119/source_hashes.sha256</code>). The six core files compared for this page (<code>1_WorldLitter.py</code>, <code>2_MergeRuns.py</code>, <code>models/models.py</code>, <code>mykernels/wl_kernels.py</code>, <code>utils/io_hycom.py</code>, <code>config/params.py</code>) all differ from that record, while the release-point files are identical. The repository's guides attribute the kernel differences to documentation changes, but that has not been confirmed by comparing the two copies line by line. The workstation checkout also has uncommitted changes in 20 tracked files.</p>
+<p><b>The workstation checkout cannot run a simulation yet.</b> <code>1_WorldLitter.py</code>, <code>models/models.py</code> and <code>2_MergeRuns.py</code> import <code>WorldLitter</code> from <code>config/params.py</code>, which defines <code>GlobalModel</code> instead. Reconciling the two names, and bringing the RCC copy and this checkout back to one version, are the first steps before any further run.</p>
+<p><b>Land and beaching.</b> With unbeaching off, roughly three quarters of the particles in the January 2010 release end up moving only by the random walk. Statistics of where plastic accumulates at sea should account for these particles separately, and the beaching kernels need a review before they are used: the code guide notes that the counter of unbeaching attempts is never reset and that the out-of-bounds handler assumes a particle variable that the production particle type does not have.</p>
+<p><b>Forcing change in 2023.</b> The wind product changes from JRA55 to CFSv2 at 1 January 2023 according to the README. This page does not test whether particle behaviour changes at that date.</p>
+<p><b>Scope of the evidence.</b> Positions were examined for one release of 192. The collection audit covers shapes and time stamps for all files, and full value checks only for June 2025. The comparison with observations of marine litter, and the country statistics, are outside this page. The older releases still exist as two files each; the June 2025 file had not been copied to COAPS when the recovery record was written.</p>
+<p><b>Steps that remain after the simulation.</b> Of the 2023–2025 files, only the twelve 2010 releases are at COAPS, and the joined 2010–2025 files have not been written. When they are, the day shared by the two files must be dropped, and the three repeated days already inside the 2010–2022 files should be removed at the same time. The country tables and PDF reports stop at 2022 until per-country reports for 2023–2025 are produced. The new exporter, the Slurm templates and the recovery records are uncommitted, and <code>Particles_by_Country_small.csv</code>, which the exporter requires, is not tracked in Git.</p>
+<p><b>Tests.</b> The two analytic checks on this page live in <code>summary/export_results.py</code>. Moving them into <code>tests/</code>, and adding a test of the segment merger on synthetic segments, would make the numerical core part of the regular suite.</p>
+</section>
+
+<section id="reproduce" data-toc="Reproduce">
+<h2>Reproduce</h2>
+<p>Local environment and tests, from the repository root:</p>
+<pre><code>source /home/olmozavala/uv/envs/unmarinelitter/bin/activate
+MPLBACKEND=Agg python -m pytest -q -p no:cacheprovider tests --junitxml=reports/junit.xml</code></pre>
+<p>A production run on RCC, after checking <code>config/MainConfig.py</code> and the dates at the top of the two templates (the README has the full procedure):</p>
+<pre><code>sh HPC_RUN.sh all dry     # write the 192 run20YY_MM.sh scripts without submitting
+sh HPC_RUN.sh all         # submit them</code></pre>
+<p>This page. The first command reads one release from the COAPS archive without writing anything there; the second runs the analytic checks and writes the chart data; the last two rebuild the page.</p>
+<pre><code>ssh ozavala@ozavala.coaps.fsu.edu python3 - &lt; summary/extract_release_stats.py &gt; summary/data_raw/release_2010_01.json
+python summary/export_results.py
+python ~/.claude/skills/pulse-project-summary/scripts/parse_tests.py reports/ -o summary/data/tests.json
+python ~/.claude/skills/pulse-project-summary/scripts/build_summary.py summary</code></pre>
+<p>Web export of one release year, run at COAPS where the trajectory files are (the script's docstring has the full paths):</p>
+<pre><code>python3 4b_Export_Web_Binary_Extended.py --segments HISTORY_PREFIX EXTENSION_PREFIX \
+    --countries Particles_by_Country_small.csv --out OUTPUT_FOLDER \
+    --run UpToDec2025_YesWinds_YesDiffusion_NoUnbeaching --year 2010 --subsample 4 6 --stride 3</code></pre>
+<p><b>Provenance of the numbers.</b> Collection inventory: RCC audit job 13383361, 19 November 2026. January 2010 release: <code>UpToDec2022_YesWinds_YesDiffusion_NoUnbeaching_2010_01.nc</code> (OceanParcels 2.1.4) and <code>UpToDec2025_YesWinds_YesDiffusion_NoUnbeaching_2010_01.nc</code> (OceanParcels 2.1.5) under <code>/Net/work/ozavala/DATA/WorldLitterOutput/</code> at COAPS, read on 24 November 2026. Elapsed time is taken from the time variable of the files. Web export sizes and the state of the files at COAPS and RCC: reported by the project owner on 24 November 2026, not recomputed here. Analytic checks and tests: this checkout at commit <code>0b48715</code> with uncommitted changes, OceanParcels 2.2.0.</p>
+</section>
+
+<section id="code-map" data-toc="Code map">
+<h2>Code map</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>1_WorldLitter.py</code></td><td>Command-line entry point; runs one simulation or a chain of restart segments</td></tr>
+<tr><td><code>models/models.py</code></td><td>Builds the velocity fields and particles for one segment and runs the kernels</td></tr>
+<tr><td><code>mykernels/wl_kernels.py</code>, <code>mykernels/custom_particles.py</code></td><td>Movement kernels (advection with beaching states, diffusion, unbeaching, wrapping) and the particle type they need</td></tr>
+<tr><td><code>utils/io_hycom.py</code></td><td>Finds forcing files by date; adds the diffusivity and unbeaching fields</td></tr>
+<tr><td><code>config/</code></td><td>Machine-specific settings (<code>MainConfig*.py</code>) and the configuration keys (<code>params.py</code>)</td></tr>
+<tr><td><code>2_MergeRuns.py</code>, <code>7_Merge_Merged_Adding_New_Years.py</code></td><td>Merge the segments of a release; append new years to an existing release</td></tr>
+<tr><td><code>HPC_RUN.sh</code>, <code>generalrun_hpc.sh</code>, <code>generalrun_hpc_extra_year.sh</code></td><td>Write and submit one Slurm job per monthly release on RCC</td></tr>
+<tr><td><code>scripts/</code></td><td>Copy forcing and restarts between COAPS and RCC; records of the July 2021 and June 2025 recoveries</td></tr>
+<tr><td><code>4_OceanParcels_to_JSON_and_ZIP_V2.py</code>, <code>5_MakeHistogramNcWMS.py</code>, <code>3_Show_Output.py</code></td><td>Export for the web viewer, gridded histograms, and maps</td></tr>
+<tr><td><code>4b_Export_Web_Binary_Extended.py</code></td><td>Web export of a release directly from its consecutive files, with a time stride and a manifest for the viewer (new, uncommitted)</td></tr>
+<tr><td><code>0_1_Combine_Locations_with_Countries_and_Oceans.py</code></td><td>Assigns release points to countries and oceans</td></tr>
+<tr><td><code>Tables_*.py</code></td><td>Format country statistics computed outside this repository</td></tr>
+<tr><td><code>0_Summary_Start_Here.py</code>, <code>utils/hycom_preview.py</code></td><td>Local viewer of the forcing files (speed and relative vorticity)</td></tr>
+<tr><td><code>tests/</code></td><td>Preview tests and environment checks</td></tr>
+<tr><td><code>Docs/</code></td><td>Code guide, environment guide, and an earlier summary page</td></tr>
+<tr><td><code>summary/</code></td><td>This page: <code>extract_release_stats.py</code>, <code>export_results.py</code>, <code>content.html</code>, data and figures</td></tr>
+</tbody></table></div>
+</section>

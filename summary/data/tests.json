@@ -1,0 +1,89 @@
+{
+ "meta": {
+  "source": "junit.xml",
+  "format": "junit",
+  "timestamp": "2026-11-24T15:20:01.531926-05:00",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "error": 0,
+  "skipped": 0,
+  "duration_s": 2.7,
+  "command": "MPLBACKEND=Agg python -m pytest -q -p no:cacheprovider tests"
+ },
+ "summary": {
+  "items": [
+   {
+    "label": "Tests",
+    "value": 7,
+    "note": "2.7 s total"
+   },
+   {
+    "label": "Passed",
+    "value": "7 / 7"
+   }
+  ]
+ },
+ "suites": {
+  "columns": [
+   "File",
+   "Tests",
+   "Passed",
+   "Failed",
+   "Skipped",
+   "Time (s)"
+  ],
+  "rows": [
+   [
+    "tests.test_environment",
+    3,
+    3,
+    0,
+    0,
+    2.67
+   ],
+   [
+    "tests.test_hycom_preview",
+    4,
+    4,
+    0,
+    0,
+    0.07
+   ]
+  ]
+ },
+ "slowest": {
+  "columns": [
+   "Test",
+   "File",
+   "Time (s)"
+  ],
+  "rows": [
+   [
+    "test_legacy_parcels_netcdf_jit_and_restart",
+    "tests.test_environment",
+    1.53
+   ],
+   [
+    "test_zarr_conversion_and_plotly_image_export",
+    "tests.test_environment",
+    0.8
+   ],
+   [
+    "test_local_dash_guide_endpoints",
+    "tests.test_environment",
+    0.33
+   ],
+   [
+    "test_read_wind_first_record_and_crop_after_coordinate_reordering",
+    "tests.test_hycom_preview",
+    0.06
+   ],
+   [
+    "test_solid_body_rotation_includes_spherical_metric",
+    "tests.test_hycom_preview",
+    0.01
+   ]
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+{"name": "WorldLitter",
+ "title": "WorldLitter: global simulation of floating plastic waste",
+ "page_title": "WorldLitter Summary",
+ "subtitle": "Repository ocean_litter, COAPS, Florida State University. Production output on RCC and COAPS as of 24 November 2026; workstation checkout at commit 0b48715 with uncommitted changes.",
+ "description": "What the WorldLitter particle-tracking code does, what its tests cover, and what its 2010-2025 production output contains.",
+ "footer": "Maintained by Olmo Zavala-Romero. Built with summary/export_results.py and the PULSE project-summary build script.",
+ "theme_key": "worldlitter-summary-theme"}

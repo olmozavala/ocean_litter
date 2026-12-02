@@ -1,0 +1,10 @@
+Clean scientific explanatory diagram, white background, flat vector style, left-to-right flow in one row, generous margins, sans-serif labels, no decorative clutter. Palette: navy #1e3a5f for boxes and text, sky blue #38bdf8 and orange #f59e0b as accents.
+Six stages, in order, each a labelled rounded box with a small simple icon above the label:
+1. "HYCOM forcing" with second line "surf_u, surf_v" (icon: globe with current arrows)
+2. "Release points" with second line "32,300 coast and river" (icon: coastline with dots)
+3. "1_WorldLitter.py" with second line "30-day segments" (icon: particles moving on waves)
+4. "2_MergeRuns.py" with second line "one file per release" (icon: several small files joining into one)
+5. "Merged trajectories" with second line "192 NetCDF files" (icon: stack of files)
+6. "Exports" with second line "web binary, histograms" (icon: map with a chart)
+Stages 1 and 2 both feed stage 3 with arrows. Then a single arrow from 3 to 4, 4 to 5, and 5 to 6. A curved arrow loops from stage 3 back to itself, labelled "restart".
+Label text exactly as given, spelled exactly. No other text, no invented numbers, no title, no watermark.

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 #SBATCH --job-name="OP 2010"
-#SBATCH --mail-type="ALL"
+#SBATCH --mail-type=NONE
 #SBATCH -t  100:00:00
 #SBATCH -p coaps18_q
 #SBATCH -N 2
